@@ -1,0 +1,14 @@
+{
+  "name": "educore-analytics",
+  "version": "1.0.0",
+  "description": "Analytical Data Management System for the Education Sector (Standards 1 to 10)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node db/seed.js --force"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
