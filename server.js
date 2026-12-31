@@ -215,6 +215,6 @@ const server = http.createServer((req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`EduCore Analytics server running at http://localhost:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`EduCore Analytics server listening on ${HOST}:${PORT}`);
 });
