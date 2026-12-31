@@ -28,3 +28,12 @@ To reset and re-seed the database with fresh sample data:
 ```powershell
 node db/seed.js --force
 ```
+
+## Deploy on Render
+
+This repo includes a `render.yaml` blueprint, `.node-version` (`22.14.0` for unflagged built-in `node:sqlite`), and a `/healthz` health check endpoint.
+
+1. Push this folder to GitHub: `https://github.com/vinit3977/Acadex.git`
+2. On [Render](https://render.com), click **New → Blueprint** (or **New → Web Service**) and select `vinit3977/Acadex`.
+3. Render automatically reads `render.yaml` (`buildCommand: node --version`, `startCommand: node server.js`, `healthCheckPath: /healthz`, `NODE_VERSION=22.14.0`).
+4. **Optional persistent storage:** On a paid Render plan, attach a Persistent Disk (e.g. `/var/data`) and set `DATA_DIR=/var/data` so SQLite changes persist across redeploys. On the free plan, the database auto-seeds cleanly on every startup.
