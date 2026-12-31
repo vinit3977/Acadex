@@ -174,8 +174,22 @@ async function handleApi(req, res, url) {
 }
 
 function serveStatic(req, res, url) {
-  let reqPath = decodeURIComponent(url.pathname);
+  let reqPath;
+  try {
+    reqPath = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400);
+    res.end('Bad Request');
+    return;
+  }
   if (reqPath === '/') reqPath = '/index.html';
+  // Never serve dotfiles (e.g. .env, .git) from public/
+  const segments = reqPath.split(/[\\/]+/).filter(Boolean);
+  if (segments.some((seg) => seg.startsWith('.'))) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
   const resolved = path.normalize(path.join(PUBLIC_DIR, reqPath));
   if (!resolved.startsWith(PUBLIC_DIR)) {
     res.writeHead(403);
