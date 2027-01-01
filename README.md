@@ -37,3 +37,12 @@ This repo includes a `render.yaml` blueprint, `.node-version` (`22.14.0` for unf
 2. On [Render](https://render.com), click **New → Blueprint** (or **New → Web Service**) and select `vinit3977/Acadex`.
 3. Render automatically reads `render.yaml` (`buildCommand: node --version`, `startCommand: node server.js`, `healthCheckPath: /healthz`, `NODE_VERSION=22.14.0`).
 4. **Optional persistent storage:** On a paid Render plan, attach a Persistent Disk (e.g. `/var/data`) and set `DATA_DIR=/var/data` so SQLite changes persist across redeploys. On the free plan, the database auto-seeds cleanly on every startup.
+
+## Deploy Frontend Only (GitHub Pages / Netlify / Vercel / Render Static Site)
+
+The `public/` folder is now ready to deploy standalone as a static site:
+
+- **GitHub Pages (automatic):** Pushing to `main` triggers `.github/workflows/pages.yml` to publish `./public`. Enable it once under **GitHub repo → Settings → Pages → Source: GitHub Actions**. Your live URL will be `https://vinit3977.github.io/Acadex/`.
+- **Netlify / Vercel / Render Static Site:** Set **Publish / Output Directory** to `public` (no build command needed).
+- **Standalone Demo Mode:** When no backend is attached, the frontend automatically activates `public/js/demo-api.js` so all 12 modules, charts, search, dark mode, and role switching work interactively in the browser.
+- **Connect to a Live Backend:** Set `window.EDUCORE_API_BASE` inside `public/js/config.js` to your Render backend URL (e.g. `https://acadex.onrender.com`). `server.js` already enables CORS for `/api/*`.

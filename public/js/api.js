@@ -1,21 +1,45 @@
 // Shared API client, formatting helpers, UI modal/drawer/toast utilities
+import { demoRequest } from './demo-api.js';
 
-export async function apiGet(path, params = {}) {
+const API_BASE = String(window.EDUCORE_API_BASE || '').replace(/\/+$/, '');
+let useDemoMode = false;
+
+function buildUrl(path, params = {}) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') qs.set(k, v);
   }
-  const url = qs.toString() ? `${path}?${qs}` : path;
-  const res = await fetch(url);
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(err.error || `Request failed (${res.status})`);
+  const rel = qs.toString() ? `${path}?${qs}` : path;
+  return API_BASE ? `${API_BASE}${rel}` : rel;
+}
+
+export async function apiGet(path, params = {}) {
+  if (useDemoMode) return demoRequest('GET', path, params);
+  try {
+    const res = await fetch(buildUrl(path, params));
+    const ct = res.headers.get('content-type') || '';
+    // Static hosts (GitHub Pages / Netlify / Vercel) return 404 or index.html for /api/*
+    if (!res.ok || !ct.includes('application/json')) {
+      if (!API_BASE && (res.status === 404 || res.status === 405 || ct.includes('text/html'))) {
+        useDemoMode = true;
+        return demoRequest('GET', path, params);
+      }
+      const err = await res.json().catch(() => ({ error: res.statusText }));
+      throw new Error(err.error || `Request failed (${res.status})`);
+    }
+    return res.json();
+  } catch (err) {
+    if (!API_BASE && err.name === 'TypeError') {
+      useDemoMode = true;
+      return demoRequest('GET', path, params);
+    }
+    throw err;
   }
-  return res.json();
 }
 
 export async function apiSend(method, path, body = {}) {
-  const res = await fetch(path, {
+  if (useDemoMode) return demoRequest(method, path, {}, body);
+  const res = await fetch(buildUrl(path), {
     method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -147,11 +171,11 @@ export function closeModal() {
 }
 
 export function downloadExport(type, params = {}) {
-  const qs = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null && v !== '') qs.set(k, v);
+  if (useDemoMode) {
+    toast('CSV export requires a live backend server (set window.EDUCORE_API_BASE in js/config.js).', 'info');
+    return;
   }
-  window.location.href = `/api/export/${type}${qs.toString() ? '?' + qs : ''}`;
+  window.location.href = buildUrl(`/api/export/${type}`, params);
 }
 
 export function debounce(fn, ms = 220) {
