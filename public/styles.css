@@ -291,7 +291,7 @@ body.overlay-open { overflow: hidden; }
   z-index: 30;
 }
 
-.mobile-menu-btn { display: none; }
+.icon-btn.mobile-menu-btn { display: none; }
 
 .global-search-wrap { position: relative; flex: 1; max-width: 460px; min-width: 140px; }
 .global-search-wrap .search-icon {
@@ -1031,7 +1031,7 @@ tbody tr.clickable:hover { background: var(--bg-hover-accent); }
   .sidebar { transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
   .main-area { margin-left: 0; }
-  .mobile-menu-btn { display: grid; flex-shrink: 0; }
+  .icon-btn.mobile-menu-btn { display: grid; flex-shrink: 0; }
   .grid-2 { grid-template-columns: 1fr; }
   .topbar { padding: 0 12px; gap: 8px; }
   .select-pill, .topbar-divider, .search-kbd { display: none; }
