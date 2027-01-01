@@ -12,6 +12,7 @@ import { renderFeesView } from './views/fees.js';
 import { renderReportsView } from './views/reports.js';
 import { renderUsersView } from './views/users.js';
 import { renderSettingsView } from './views/settings.js';
+import { initAssistant } from './assistant.js';
 
 const ROLE_PERSONAS = {
   superintendent: {
@@ -714,6 +715,7 @@ async function init() {
 
   refreshNotifications();
   renderCurrentRoute();
+  initAssistant({ state, navigate, refresh: renderCurrentRoute, openStudentProfile, openTeacherProfile, openClassDetail, getGlobalFilters, applyTheme });
 }
 
 init().catch((err) => {

@@ -6,16 +6,13 @@ import { getDb } from './db/database.js';
 import { seedDatabase } from './db/seed.js';
 import * as api from './lib/apiHandlers.js';
 import * as ent from './lib/enterpriseHandlers.js';
+import { handleAssistantQuery } from './lib/assistantHandler.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT) || 3000;
-<<<<<<< HEAD
 const HOST = process.env.HOST || '0.0.0.0';
-=======
-const HOST = '0.0.0.0';
->>>>>>> 61113f4dd8d2e9eaea67426c4d42589191a374b7
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -157,6 +154,9 @@ async function handleApi(req, res, url) {
       if (method === 'DELETE') return sendJson(res, 200, ent.deleteUser(db, m[1]));
     }
 
+    // AI Assistant (optional LLM Q&A when GEMINI_API_KEY is set on server)
+    if (method === 'POST' && pathname === '/api/assistant') return sendJson(res, 200, await handleAssistantQuery(db, await readBody(req)));
+
     // Export CSV
     m = pathname.match(/^\/api\/export\/([a-z]+)$/);
     if (m && method === 'GET') {
@@ -252,11 +252,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-<<<<<<< HEAD
   console.log(`EduCore Analytics server listening on http://${HOST}:${PORT}`);
-=======
-  console.log(`EduCore Analytics server listening on ${HOST}:${PORT}`);
->>>>>>> 61113f4dd8d2e9eaea67426c4d42589191a374b7
 });
 
 function shutdown(signal) {
